@@ -9,10 +9,60 @@ joins:
     left: orders
     right: customers
     key: customer_id
+  orders_products:
+    left: orders
+    right: products
+    key: product_id
 columns:
   order_summary:
     - customer_id
     - customer_name
+    - top_category
     - total_orders
     - total_revenue
     - avg_order_value
+validation:
+  schemas:
+    customers:
+      required_columns:
+        - customer_id
+        - customer_name
+        - email
+        - region
+        - created_at
+    orders:
+      required_columns:
+        - order_id
+        - customer_id
+        - product_id
+        - quantity
+        - order_date
+        - total_amount
+    products:
+      required_columns:
+        - product_id
+        - product_name
+        - category
+        - price
+  null_checks:
+    customers:
+      - customer_id
+      - customer_name
+    orders:
+      - order_id
+      - customer_id
+      - product_id
+      - total_amount
+    products:
+      - product_id
+      - product_name
+      - category
+  referential_integrity:
+    - child: orders
+      child_key: customer_id
+      parent: customers
+      parent_key: customer_id
+    - child: orders
+      child_key: product_id
+      parent: products
+      parent_key: product_id

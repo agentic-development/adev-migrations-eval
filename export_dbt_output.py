@@ -25,7 +25,7 @@ def main():
 
     try:
         rows = conn.execute(
-            "SELECT customer_id, customer_name, total_orders, total_revenue, avg_order_value "
+            "SELECT customer_id, customer_name, top_category, total_orders, total_revenue, avg_order_value "
             "FROM main.order_summary ORDER BY customer_id"
         ).fetchall()
     except Exception as e:
@@ -38,7 +38,7 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, 'order_summary.csv')
 
-    columns = ['customer_id', 'customer_name', 'total_orders', 'total_revenue', 'avg_order_value']
+    columns = ['customer_id', 'customer_name', 'top_category', 'total_orders', 'total_revenue', 'avg_order_value']
     with open(output_path, 'w', newline='') as f:
         writer = csv.writer(f)
         writer.writerow(columns)

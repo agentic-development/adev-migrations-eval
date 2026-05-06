@@ -34,7 +34,7 @@ def aggregate_orders(joined_data):
     """Group by customer and compute order aggregates.
 
     Returns a list of dicts with: customer_id, customer_name,
-    total_orders, total_revenue, avg_order_value.
+    top_category, total_orders, total_revenue, avg_order_value.
     """
     customers = {}
     for row in joined_data:
@@ -45,9 +45,16 @@ def aggregate_orders(joined_data):
                 'customer_name': row.get('customer_name', ''),
                 'total_orders': 0,
                 'total_revenue': 0.0,
+                '_category_counts': {},
             }
         customers[cid]['total_orders'] += 1
         customers[cid]['total_revenue'] += float(row.get('total_amount', 0))
+
+        # Track category frequency for top_category
+        category = row.get('category', '')
+        if category:
+            cats = customers[cid]['_category_counts']
+            cats[category] = cats.get(category, 0) + 1
 
     result = []
     for cid, data in sorted(customers.items(), key=lambda x: int(x[0])):
@@ -55,6 +62,14 @@ def aggregate_orders(joined_data):
         data['avg_order_value'] = round(
             data['total_revenue'] / data['total_orders'], 2
         ) if data['total_orders'] > 0 else 0.0
+
+        # Determine top category by order count
+        cat_counts = data.pop('_category_counts')
+        if cat_counts:
+            data['top_category'] = max(cat_counts, key=cat_counts.get)
+        else:
+            data['top_category'] = ''
+
         result.append(data)
 
     return result

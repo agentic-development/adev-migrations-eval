@@ -44,9 +44,9 @@ def test_merge_tables_no_matching_keys():
 def test_aggregate_orders_computes_totals():
     """Verify correct total_orders, total_revenue, avg_order_value."""
     joined_data = [
-        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '50.00'},
-        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '30.00'},
-        {'customer_id': '2', 'customer_name': 'Bob', 'total_amount': '100.00'},
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '50.00', 'category': 'Gadgets'},
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '30.00', 'category': 'Gadgets'},
+        {'customer_id': '2', 'customer_name': 'Bob', 'total_amount': '100.00', 'category': 'Electronics'},
     ]
     result = aggregate_orders(joined_data)
     assert len(result) == 2
@@ -55,17 +55,19 @@ def test_aggregate_orders_computes_totals():
     assert alice['total_orders'] == 2
     assert alice['total_revenue'] == 80.00
     assert alice['avg_order_value'] == 40.00
+    assert alice['top_category'] == 'Gadgets'
 
     bob = next(r for r in result if r['customer_id'] == '2')
     assert bob['total_orders'] == 1
     assert bob['total_revenue'] == 100.00
     assert bob['avg_order_value'] == 100.00
+    assert bob['top_category'] == 'Electronics'
 
 
 def test_aggregate_orders_single_customer():
     """Edge case with one customer."""
     joined_data = [
-        {'customer_id': '5', 'customer_name': 'Eve', 'total_amount': '42.50'},
+        {'customer_id': '5', 'customer_name': 'Eve', 'total_amount': '42.50', 'category': 'Tools'},
     ]
     result = aggregate_orders(joined_data)
     assert len(result) == 1
@@ -73,3 +75,24 @@ def test_aggregate_orders_single_customer():
     assert result[0]['total_orders'] == 1
     assert result[0]['total_revenue'] == 42.50
     assert result[0]['avg_order_value'] == 42.50
+    assert result[0]['top_category'] == 'Tools'
+
+
+def test_aggregate_orders_top_category_picks_most_frequent():
+    """Top category should be the one with the most orders."""
+    joined_data = [
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '10.00', 'category': 'Electronics'},
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '20.00', 'category': 'Gadgets'},
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '30.00', 'category': 'Gadgets'},
+    ]
+    result = aggregate_orders(joined_data)
+    assert result[0]['top_category'] == 'Gadgets'
+
+
+def test_aggregate_orders_no_category():
+    """When no category info is present, top_category should be empty."""
+    joined_data = [
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '10.00'},
+    ]
+    result = aggregate_orders(joined_data)
+    assert result[0]['top_category'] == ''

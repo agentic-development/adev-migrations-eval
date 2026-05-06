@@ -54,6 +54,9 @@ def test_compare_outputs_runs():
     assert result.returncode == 0, f"Compare tool failed: {result.stderr}"
     # Should report row count difference
     assert 'row' in result.stdout.lower() or 'difference' in result.stdout.lower()
+    # Should produce HTML dashboard
+    html_path = os.path.join(PROJECT_ROOT, 'data', 'output', 'reconciliation_dashboard.html')
+    assert os.path.exists(html_path), "HTML reconciliation dashboard was not generated"
 
 
 def test_legacy_and_modern_row_counts_differ():
@@ -86,7 +89,10 @@ def test_legacy_and_modern_row_counts_differ():
 def test_unit_tests_pass():
     """Verify that unit tests pass."""
     result = subprocess.run(
-        [sys.executable, '-m', 'pytest', 'tests/test_transforms.py', 'tests/test_loaders.py', '-v'],
+        [sys.executable, '-m', 'pytest',
+         'tests/test_transforms.py', 'tests/test_loaders.py',
+         'tests/test_validation.py', 'tests/test_compare_outputs.py',
+         'tests/test_deprecation_report.py', '-v'],
         cwd=PROJECT_ROOT,
         capture_output=True,
         text=True,
