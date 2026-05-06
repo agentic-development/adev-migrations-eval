@@ -1,0 +1,14 @@
+# Platform Context -- adev-migrations-eval
+
+language: python
+runtime: python3.11+
+package_manager: pip
+test_runner: pytest
+framework: none
+deployment: none
+
+dependencies:
+  - duckdb
+  - dbt-duckdb
+  - pyyaml
+  - pytest

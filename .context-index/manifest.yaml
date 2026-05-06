@@ -1,0 +1,31 @@
+# manifest.yaml -- adev-migrations-eval
+
+project:
+  name: "adev-migrations-eval"
+  description: "Dual-pipeline data migration project: legacy Python ETL vs modern dbt+DuckDB"
+  type: data-pipeline
+
+modules:
+  - slug: legacy
+    name: Legacy Pipeline
+    paths:
+      - legacy/
+
+  - slug: dbt-pipeline
+    name: Modern dbt Pipeline
+    paths:
+      - dbt_project/
+
+  - slug: comparison
+    name: Output Comparison
+    paths:
+      - compare_outputs.py
+
+gates:
+  test: "python -m pytest tests/"
+
+completion:
+  merge_policy: pr
+  protected_branches:
+    - main
+    - master
