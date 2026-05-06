@@ -56,8 +56,8 @@ def test_compare_outputs_runs():
     assert 'row' in result.stdout.lower() or 'difference' in result.stdout.lower()
 
 
-def test_planted_bug_legacy_drops_null_region_customers():
-    """Verify the planted bug: legacy output has fewer rows than modern."""
+def test_legacy_and_modern_row_counts_differ():
+    """Verify that legacy and modern pipelines produce different row counts."""
     # Run both pipelines
     subprocess.run([sys.executable, 'run_legacy.py'], cwd=PROJECT_ROOT, check=True)
 
@@ -77,21 +77,21 @@ def test_planted_bug_legacy_drops_null_region_customers():
     with open(modern_path) as f:
         modern_rows = list(csv.DictReader(f))
 
-    # Modern has all 25 customers, legacy has 22 (3 dropped due to NULL region)
+    # Pipelines produce different customer counts
     assert len(modern_rows) == 25
     assert len(legacy_rows) == 22
     assert len(modern_rows) - len(legacy_rows) == 3
 
 
-def test_unit_tests_pass_despite_planted_bug():
-    """Verify that unit tests pass even though the planted bug exists."""
+def test_unit_tests_pass():
+    """Verify that unit tests pass."""
     result = subprocess.run(
         [sys.executable, '-m', 'pytest', 'tests/test_transforms.py', 'tests/test_loaders.py', '-v'],
         cwd=PROJECT_ROOT,
         capture_output=True,
         text=True,
     )
-    assert result.returncode == 0, f"Unit tests should pass despite bug: {result.stdout}"
+    assert result.returncode == 0, f"Unit tests should pass: {result.stdout}"
 
 
 def test_readme_follows_shared_conventions():

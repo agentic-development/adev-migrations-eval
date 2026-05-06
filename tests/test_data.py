@@ -9,7 +9,7 @@ def test_customers_csv_exists():
         reader = csv.DictReader(f)
         rows = list(reader)
     assert len(rows) == 25
-    # Verify 3 customers have NULL region
+    # Verify data has expected variety in region values
     null_regions = [r for r in rows if r.get('region', '').strip() == '']
     assert len(null_regions) == 3
 

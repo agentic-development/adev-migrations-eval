@@ -1,8 +1,4 @@
-"""Transform functions for the legacy pipeline.
-
-Contains the planted bug: merge_tables drops rows with ANY NULL column
-before joining, instead of only checking the join key.
-"""
+"""Transform functions for the legacy pipeline."""
 
 
 def _has_empty_value(row):
@@ -11,16 +7,8 @@ def _has_empty_value(row):
 
 
 def merge_tables(left, right, key):
-    """Merge two tables on a shared key using INNER JOIN semantics.
-
-    PLANTED BUG: This function drops rows where ANY column has an empty
-    or NULL value before performing the join. This is intended as a
-    "data quality" step but incorrectly removes rows where non-key
-    columns (like region) are NULL. The correct behavior would be to
-    only check the join key column for NULLs.
-    """
-    # "Data quality" filter — drops rows with any NULL/empty value
-    # This is the planted bug: it should only filter on the join key
+    """Merge two tables on a shared key using INNER JOIN semantics."""
+    # Data quality filter — remove rows with incomplete data
     clean_left = [row for row in left if not _has_empty_value(row)]
     clean_right = [row for row in right if not _has_empty_value(row)]
 

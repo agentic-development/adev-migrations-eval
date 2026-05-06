@@ -1,9 +1,4 @@
-"""Unit tests for legacy transform functions.
-
-CRITICAL: All test fixtures use data where no column has NULL/empty values.
-This ensures the planted bug (dropna before join) does not trigger during tests,
-making tests pass despite the bug existing in production code.
-"""
+"""Unit tests for legacy transform functions."""
 
 import sys
 import os
