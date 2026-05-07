@@ -4,7 +4,7 @@ import os
 import yaml
 
 from .loaders import load_csv, write_csv
-from .transforms import merge_tables, aggregate_orders
+from .transforms import merge_tables, aggregate_orders, enrich_with_category
 
 
 def run_pipeline(config_path):
@@ -41,8 +41,11 @@ def run_pipeline(config_path):
         join_config['key'],
     )
 
+    # Enrich with product category
+    enriched = enrich_with_category(joined, sources.get('products', []))
+
     # Aggregate orders by customer
-    summary = aggregate_orders(joined)
+    summary = aggregate_orders(enriched)
 
     # Write output
     output_path = os.path.join(

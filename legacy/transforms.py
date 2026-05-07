@@ -42,13 +42,36 @@ def merge_tables(left, right, key):
     return merged
 
 
+def enrich_with_category(orders, products):
+    """Add product category to each order row by joining on product_id.
+
+    If a product is not found, uses "Unknown" as the category.
+    """
+    product_lookup = {}
+    for p in products:
+        pid = p.get('product_id')
+        if pid is not None:
+            product_lookup[pid] = p
+
+    enriched = []
+    for row in orders:
+        new_row = dict(row)
+        pid = row.get('product_id')
+        product = product_lookup.get(pid, {})
+        new_row['category'] = product.get('category', 'Unknown')
+        enriched.append(new_row)
+
+    return enriched
+
+
 def aggregate_orders(joined_data):
     """Group by customer and compute order aggregates.
 
     Returns a list of dicts with: customer_id, customer_name,
-    total_orders, total_revenue, avg_order_value.
+    total_orders, total_revenue, avg_order_value, top_category.
     """
     customers = {}
+    category_counts = {}
     for row in joined_data:
         cid = row['customer_id']
         if cid not in customers:
@@ -58,8 +81,12 @@ def aggregate_orders(joined_data):
                 'total_orders': 0,
                 'total_revenue': 0.0,
             }
+            category_counts[cid] = {}
         customers[cid]['total_orders'] += 1
         customers[cid]['total_revenue'] += float(row.get('total_amount', 0))
+
+        cat = row.get('category', 'Unknown')
+        category_counts[cid][cat] = category_counts[cid].get(cat, 0) + 1
 
     result = []
     for cid, data in sorted(customers.items(), key=lambda x: int(x[0])):
@@ -67,6 +94,12 @@ def aggregate_orders(joined_data):
         data['avg_order_value'] = round(
             data['total_revenue'] / data['total_orders'], 2
         ) if data['total_orders'] > 0 else 0.0
+        # Determine top category by highest order count
+        counts = category_counts.get(cid, {})
+        if counts:
+            data['top_category'] = max(counts, key=counts.get)
+        else:
+            data['top_category'] = 'Unknown'
         result.append(data)
 
     return result

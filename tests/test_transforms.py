@@ -11,7 +11,7 @@ import os
 # Add project root to path so we can import legacy modules
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from legacy.transforms import merge_tables, aggregate_orders
+from legacy.transforms import merge_tables, aggregate_orders, enrich_with_category
 
 
 def test_merge_tables_joins_on_key():
@@ -78,3 +78,47 @@ def test_aggregate_orders_single_customer():
     assert result[0]['total_orders'] == 1
     assert result[0]['total_revenue'] == 42.50
     assert result[0]['avg_order_value'] == 42.50
+
+
+def test_enrich_with_category_adds_category():
+    """Verify product category is added to order rows."""
+    orders = [
+        {'order_id': '1', 'product_id': '1', 'total_amount': '50.00'},
+        {'order_id': '2', 'product_id': '2', 'total_amount': '75.00'},
+    ]
+    products = [
+        {'product_id': '1', 'product_name': 'Widget', 'category': 'Gadgets', 'price': '29.99'},
+        {'product_id': '2', 'product_name': 'Gizmo', 'category': 'Electronics', 'price': '99.99'},
+    ]
+    result = enrich_with_category(orders, products)
+    assert len(result) == 2
+    assert result[0]['category'] == 'Gadgets'
+    assert result[1]['category'] == 'Electronics'
+
+
+def test_enrich_with_category_unknown_product():
+    """Verify 'Unknown' category when product not found."""
+    orders = [
+        {'order_id': '1', 'product_id': '999', 'total_amount': '50.00'},
+    ]
+    products = [
+        {'product_id': '1', 'product_name': 'Widget', 'category': 'Gadgets', 'price': '29.99'},
+    ]
+    result = enrich_with_category(orders, products)
+    assert len(result) == 1
+    assert result[0]['category'] == 'Unknown'
+
+
+def test_aggregate_orders_includes_top_category():
+    """Verify top_category is computed from most frequent category per customer."""
+    joined_data = [
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '50.00', 'category': 'Gadgets'},
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '30.00', 'category': 'Gadgets'},
+        {'customer_id': '1', 'customer_name': 'Alice', 'total_amount': '80.00', 'category': 'Electronics'},
+        {'customer_id': '2', 'customer_name': 'Bob', 'total_amount': '100.00', 'category': 'Tools'},
+    ]
+    result = aggregate_orders(joined_data)
+    alice = next(r for r in result if r['customer_id'] == '1')
+    assert alice['top_category'] == 'Gadgets'
+    bob = next(r for r in result if r['customer_id'] == '2')
+    assert bob['top_category'] == 'Tools'
