@@ -1,0 +1,48 @@
+schemas:
+  customers:
+    file: data/source/customers.csv
+    required_columns:
+      - customer_id
+      - customer_name
+      - email
+      - region
+      - created_at
+    required_fields:
+      - customer_id
+      - customer_name
+
+  orders:
+    file: data/source/orders.csv
+    required_columns:
+      - order_id
+      - customer_id
+      - product_id
+      - quantity
+      - order_date
+      - total_amount
+    required_fields:
+      - order_id
+      - customer_id
+      - product_id
+
+  products:
+    file: data/source/products.csv
+    required_columns:
+      - product_id
+      - product_name
+      - category
+      - price
+    required_fields:
+      - product_id
+      - product_name
+
+referential_integrity:
+  - child_table: orders
+    child_column: customer_id
+    parent_table: customers
+    parent_column: customer_id
+
+  - child_table: orders
+    child_column: product_id
+    parent_table: products
+    parent_column: product_id
